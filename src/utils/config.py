@@ -7,6 +7,15 @@ class Config:
     PROCESSED_DATA_DIR = os.path.join(DATA_DIR, 'processed')
     CACHE_DIR = os.path.join(DATA_DIR, 'cache')
     
+    PRODUCT_EMBEDDINGS_PATH = os.path.join(CACHE_DIR, 'product_embeddings.pt')
+    PRODUCT_INDEX_PATH = os.path.join(CACHE_DIR, 'product_index.faiss')
+    ITEM_IDS_PATH = os.path.join(CACHE_DIR, 'item_ids.npy')
+    USER_TEXT_EMB_PATH = os.path.join(CACHE_DIR, 'user_text_emb.npy')
+    ITEM_TEXT_EMB_PATH = os.path.join(CACHE_DIR, 'item_text_emb.npy')
+    ITEM_TEXT_EMB_NORM_PATH = os.path.join(CACHE_DIR, 'item_text_emb_norm.npy')
+    ID2USER_PATH = os.path.join(DATA_DIR, 'id2user.json')
+    ID2ITEM_PATH = os.path.join(DATA_DIR, 'id2item.json')
+    
     MIN_USER_INTERACTIONS = 5
     MIN_ITEM_INTERACTIONS = 5
     MAX_TEXT_LENGTH = 256
