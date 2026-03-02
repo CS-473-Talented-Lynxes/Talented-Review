@@ -27,7 +27,7 @@ Modify RAW_DATA_PATH in src/utils/config.py. Then, run the preprocessing script.
 python -m src.data.preprocess
 ```
 
-*Outputs:* `data/processed/{train,val,test}.csv`, `data/user2id.json`, `data/item2id.json`.
+*Outputs:* `data/processed/{train,val,test}.csv`, `data/user2id.json`, `data/item2id.json`, `data/id2user.json`, `data/id2item.json`.
 
 ## 3. Embedding Caching
 
@@ -37,4 +37,6 @@ This script runs BERT inference on all reviews and aggregates them into **User P
 python -m src.data.cache_embeddings
 ```
 
-*Outputs:* `data/cache/user_text_emb.npy`, `data/cache/item_text_emb.npy`.
+*Outputs:* `data/cache/user_text_emb.npy`, `data/cache/item_text_emb.npy`, `data/cache/item_text_emb_norm.npy`, `data/cache/item_ids.npy`.
+
+
