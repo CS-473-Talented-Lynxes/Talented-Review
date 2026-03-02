@@ -13,8 +13,8 @@ class Config:
     USER_TEXT_EMB_PATH = os.path.join(CACHE_DIR, 'user_text_emb.npy')
     ITEM_TEXT_EMB_PATH = os.path.join(CACHE_DIR, 'item_text_emb.npy')
     ITEM_TEXT_EMB_NORM_PATH = os.path.join(CACHE_DIR, 'item_text_emb_norm.npy')
-    ID2USER_PATH = os.path.join(DATA_DIR, 'id2user.json')
-    ID2ITEM_PATH = os.path.join(DATA_DIR, 'id2item.json')
+    # ID2USER_PATH = os.path.join(DATA_DIR, 'id2user.json')
+    # ID2ITEM_PATH = os.path.join(DATA_DIR, 'id2item.json')
     
     MIN_USER_INTERACTIONS = 5
     MIN_ITEM_INTERACTIONS = 5

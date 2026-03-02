@@ -1,8 +1,7 @@
 data/cache/*
 data/processed/*
 data/raw/*
-data/item2id.json
-data/user2id.json
+data/*.json
 __pycache__/
 *.py[cod]
 *$py.class

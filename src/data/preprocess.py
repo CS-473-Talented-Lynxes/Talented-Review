@@ -127,6 +127,14 @@ def apply_train_only_id_mapping(train, val, test):
         json.dump({str(k): int(v) for k, v in user2id.items()}, f)
     with open(os.path.join(config.DATA_DIR, 'item2id.json'), 'w', encoding='utf-8') as f:
         json.dump({str(k): int(v) for k, v in item2id.items()}, f)
+    with open(os.path.join(config.DATA_DIR, 'id2user.json'), 'w', encoding='utf-8') as f:
+        json.dump({int(v): str(k) for k, v in user2id.items()}, f)
+    with open(os.path.join(config.DATA_DIR, 'id2item.json'), 'w', encoding='utf-8') as f:
+        json.dump({int(v): str(k) for k, v in item2id.items()}, f)
+    # with open(config.ID2USER_PATH, 'w', encoding='utf-8') as f:
+    #     json.dump({str(v): str(k) for k, v in user2id.items()}, f)
+    # with open(config.ID2ITEM_PATH, 'w', encoding='utf-8') as f:
+    #     json.dump({str(v): str(k) for k, v in item2id.items()}, f)
 
     return train, val, test, user_unk_idx, item_unk_idx
 
