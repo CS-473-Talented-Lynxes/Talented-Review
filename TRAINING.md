@@ -39,4 +39,16 @@ python -m src.data.cache_embeddings
 
 *Outputs:* `data/cache/user_text_emb.npy`, `data/cache/item_text_emb.npy`, `data/cache/item_text_emb_norm.npy`, `data/cache/item_ids.npy`.
 
+## 4. Semantic Search (Text -> Top-K item_id)
 
+Run semantic retrieval directly from text input:
+
+```bash
+python -m src.semantic.search --query "electric toothbrush for sensitive gums" --top_k 10
+```
+
+Optional (include cosine scores):
+
+```bash
+python -m src.semantic.search --query "electric toothbrush for sensitive gums" --top_k 10 --with_scores
+```
