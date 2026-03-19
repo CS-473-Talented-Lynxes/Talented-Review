@@ -4,6 +4,7 @@ class Config:
     PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     DATA_DIR = os.path.join(PROJECT_ROOT, 'data')
     RAW_DATA_PATH = os.path.join(DATA_DIR, 'raw', 'All_Beauty.jsonl') # Your dataset name
+    META_DATA_PATH = os.path.join(DATA_DIR, 'raw', 'meta_All_Beauty.jsonl') # Your metadataset name
     PROCESSED_DATA_DIR = os.path.join(DATA_DIR, 'processed')
     CACHE_DIR = os.path.join(DATA_DIR, 'cache')
     
@@ -13,8 +14,8 @@ class Config:
     USER_TEXT_EMB_PATH = os.path.join(CACHE_DIR, 'user_text_emb.npy')
     ITEM_TEXT_EMB_PATH = os.path.join(CACHE_DIR, 'item_text_emb.npy')
     ITEM_TEXT_EMB_NORM_PATH = os.path.join(CACHE_DIR, 'item_text_emb_norm.npy')
-    # ID2USER_PATH = os.path.join(DATA_DIR, 'id2user.json')
-    # ID2ITEM_PATH = os.path.join(DATA_DIR, 'id2item.json')
+    ID2USER_PATH = os.path.join(DATA_DIR, 'id2user.json')
+    ID2ITEM_PATH = os.path.join(DATA_DIR, 'id2item.json')
     
     MIN_USER_INTERACTIONS = 5
     MIN_ITEM_INTERACTIONS = 5
