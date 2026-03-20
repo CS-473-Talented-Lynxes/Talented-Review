@@ -6,26 +6,24 @@ from src.utils.config import config
 
 class MyDataset(Dataset):
     def __init__(self, data_path, tokenizer=None, max_length=128):
-        """
-        Args:
-            data_path (str): Path to the csv file (train/val/test).
-            tokenizer (PreTrainedTokenizer): HuggingFace tokenizer.
-            max_length (int): Max token length.
-        """
-        self.data = pd.read_csv(data_path)
+
+        dtype_dict = {
+            'user_idx': 'int32',
+            'item_idx': 'int32',
+            'rating': 'float32',
+            'title': 'str',
+            'text': 'str'
+        }
+        
+        df = pd.read_csv(data_path, dtype=dtype_dict)
+        
+        texts = (df['title'].fillna('') + " [SEP] " + df['text'].fillna('')).tolist()
+        
         self.tokenizer = tokenizer or AutoTokenizer.from_pretrained(config.MODEL_NAME)
         self.max_length = max_length
-        
-    def __len__(self):
-        return len(self.data)
-    
-    def __getitem__(self, idx):
-        row = self.data.iloc[idx]
-        
-        text = str(row['title']) + " [SEP] " + str(row['text'])
-        
-        encoding = self.tokenizer(
-            text,
+
+        self.encodings = self.tokenizer(
+            texts,
             add_special_tokens=True,
             max_length=self.max_length,
             padding='max_length',
@@ -33,10 +31,23 @@ class MyDataset(Dataset):
             return_tensors='pt'
         )
         
+        self.user_indices = torch.tensor(df['user_idx'].values, dtype=torch.long)
+        self.item_indices = torch.tensor(df['item_idx'].values, dtype=torch.long)
+        self.ratings = torch.tensor(df['rating'].values, dtype=torch.float)
+        
+        self._len = len(df)
+        
+        del df
+        del texts
+
+    def __len__(self):
+        return self._len
+    
+    def __getitem__(self, idx):
         return {
-            'user_idx': torch.tensor(row['user_idx'], dtype=torch.long),
-            'item_idx': torch.tensor(row['item_idx'], dtype=torch.long),
-            'input_ids': encoding['input_ids'].flatten(),
-            'attention_mask': encoding['attention_mask'].flatten(),
-            'rating': torch.tensor(row['rating'], dtype=torch.float)
+            'user_idx': self.user_indices[idx],
+            'item_idx': self.item_indices[idx],
+            'input_ids': self.encodings['input_ids'][idx],
+            'attention_mask': self.encodings['attention_mask'][idx],
+            'rating': self.ratings[idx]
         }

@@ -358,7 +358,6 @@ def run_search(query: str, top_k: int, extra_flags: list) -> dict | None:
 
 
 
-# Card renderer
 def render_card(rank: int, score: float | None, item: dict) -> None:
     title       = item.get("title") or "—"
     store       = item.get("store") or ""
@@ -372,16 +371,13 @@ def render_card(rank: int, score: float | None, item: dict) -> None:
     parent_asin = item.get("parent_asin", "")
     images      = item.get("images") or []
 
-    # score badge
     score_html = (
         f'<div class="score-badge">score {score:.4f}</div>'
         if score is not None else ""
     )
 
-    # store
     store_html = f'<div class="store"> {store}</div>' if store else ""
 
-    # stars + price + ASIN pill
     stars_html = ""
     if rating is not None:
         full  = int(round(rating))
@@ -397,7 +393,6 @@ def render_card(rank: int, score: float | None, item: dict) -> None:
         if parent_asin else ""
     )
 
-    # images — prefer hi_res, fall back to large
     large_urls = [
         img.get("hi_res") or img.get("large")
         for img in images
@@ -412,14 +407,12 @@ def render_card(rank: int, score: float | None, item: dict) -> None:
         )
         img_html = f'<div class="img-strip">{tags}</div>'
 
-    # description
     if isinstance(description, list):
         desc_text = " ".join(description).strip()
     else:
         desc_text = str(description).strip()
     desc_html = f'<div class="desc">{desc_text}</div>' if desc_text else ""
 
-    # features
     feat_html = ""
     if features:
         lis = "".join(f"<li>{f}</li>" for f in features[:8])
@@ -427,13 +420,11 @@ def render_card(rank: int, score: float | None, item: dict) -> None:
         if len(features) > 8:
             feat_html += f'<p class="more">+{len(features)-8} more features</p>'
 
-    # categories
     cats_html = ""
     if categories:
         pills = "".join(f'<span class="tag">{c}</span>' for c in categories[:6])
         cats_html = f'<div class="cats">{pills}</div>'
 
-    # details grid
     detail_html = ""
     if details:
         cells = "".join(
@@ -469,10 +460,9 @@ def render_card(rank: int, score: float | None, item: dict) -> None:
 </div>
 </body></html>"""
 
-    # dynamic height estimate
     h = 150
-    h += max(1, len(title) // 55) * 28       # title wrapping
-    if img_html:    h += 175                  # image strip
+    h += max(1, len(title) // 55) * 28
+    if img_html:    h += 175
     if desc_text:   h += min(len(desc_text) // 90 + 1, 6) * 22 + 16
     if features:    h += min(len(features), 8) * 24 + 12
     if categories:  h += 36
@@ -524,7 +514,6 @@ with st.sidebar:
         st.warning("Index not built yet, will build on first search.")
 
 
-# Hero
 st.markdown(
     """
 <div class="hero">
@@ -536,7 +525,6 @@ st.markdown(
 )
 
 
-# Search bar
 col_q, col_btn = st.columns([5, 1])
 with col_q:
     query = st.text_input(
@@ -548,7 +536,6 @@ with col_btn:
     search_clicked = st.button("Search", use_container_width=True)
 
 
-# Run search & render results
 if search_clicked and query.strip():
 
     if not os.path.exists(METADATA_PATH):
@@ -558,12 +545,12 @@ if search_clicked and query.strip():
         st.error(f"id2item file not found: `{ID2ITEM_PATH}`")
         st.stop()
 
-    with st.spinner("Loading lookup tables…"):
+    with st.spinner("Loading…"):
         offset_index = load_offset_index(METADATA_PATH)
         id2item      = load_id2item(ID2ITEM_PATH)
 
     extra_flags = extra_args_raw.split() if extra_args_raw.strip() else []
-    with st.spinner("Running semantic search…"):
+    with st.spinner("Searching…"):
         t0         = time.perf_counter()
         search_out = run_search(query, top_k, extra_flags)
         elapsed    = time.perf_counter() - t0

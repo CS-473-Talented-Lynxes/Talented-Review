@@ -1,6 +1,5 @@
 import json
 import os
-
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
@@ -10,11 +9,26 @@ from src.data.dataset import MyDataset
 from src.models.bert_encoder import BertEncoder
 from src.utils.config import config
 
-
 def _l2_normalize(matrix: np.ndarray, eps: float = 1e-12) -> np.ndarray:
     norms = np.linalg.norm(matrix, axis=1, keepdims=True)
     return matrix / np.maximum(norms, eps)
 
+def aggregate_batch(indices, embeddings, target_sum, target_count):
+    if len(indices) == 0:
+        return
+
+    order = np.argsort(indices)
+    sorted_idx = indices[order]
+    sorted_emb = embeddings[order]
+    diff = np.concatenate(([True], sorted_idx[1:] != sorted_idx[:-1]))
+    boundaries = np.where(diff)[0]
+    
+    unique_indices = sorted_idx[boundaries]
+    sums = np.add.reduceat(sorted_emb, boundaries, axis=0)
+    counts = np.add.reduceat(np.ones(len(sorted_idx), dtype=np.float32), boundaries)
+
+    target_sum[unique_indices] += sums
+    target_count[unique_indices] += counts.reshape(-1, 1)
 
 def cache_embeddings() -> None:
     csv_path = os.path.join(config.PROCESSED_DATA_DIR, 'train.csv')
@@ -29,8 +43,7 @@ def cache_embeddings() -> None:
     with open(os.path.join(config.DATA_DIR, 'item2id.json'), 'r', encoding='utf-8') as f:
         item2id = json.load(f)
 
-    num_users = len(user2id)
-    num_items = len(item2id)
+    num_users, num_items = len(user2id), len(item2id)
     item_unk_idx = int(item2id.get('__UNK__', -1))
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -53,10 +66,8 @@ def cache_embeddings() -> None:
             u_idx = batch['user_idx'].cpu().numpy()
             i_idx = batch['item_idx'].cpu().numpy()
 
-            np.add.at(user_emb_sum, u_idx, batch_emb)
-            np.add.at(user_emb_count, u_idx, 1.0)
-            np.add.at(item_emb_sum, i_idx, batch_emb)
-            np.add.at(item_emb_count, i_idx, 1.0)
+            aggregate_batch(u_idx, batch_emb, user_emb_sum, user_emb_count)
+            aggregate_batch(i_idx, batch_emb, item_emb_sum, item_emb_count)
 
     user_final = user_emb_sum / np.maximum(user_emb_count, 1.0)
     item_final = item_emb_sum / np.maximum(item_emb_count, 1.0)
@@ -66,24 +77,11 @@ def cache_embeddings() -> None:
         valid_item_mask[item_unk_idx] = False
     item_ids = np.flatnonzero(valid_item_mask).astype(np.int64)
 
-    if len(item_ids) == 0:
-        raise RuntimeError(
-            "No searchable items were found. Ensure train.csv contains non-UNK item_idx rows."
-        )
-
-    item_final_norm = _l2_normalize(item_final)
-
     os.makedirs(config.CACHE_DIR, exist_ok=True)
     np.save(config.USER_TEXT_EMB_PATH, user_final)
     np.save(config.ITEM_TEXT_EMB_PATH, item_final)
-    np.save(config.ITEM_TEXT_EMB_NORM_PATH, item_final_norm)
+    np.save(config.ITEM_TEXT_EMB_NORM_PATH, _l2_normalize(item_final))
     np.save(config.ITEM_IDS_PATH, item_ids)
-
-    print(
-        f"Cached embeddings: users={user_final.shape}, items={item_final.shape}, "
-        f"searchable_items={len(item_ids)}."
-    )
-
 
 if __name__ == "__main__":
     cache_embeddings()

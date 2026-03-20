@@ -26,7 +26,7 @@ class BertEncoder(nn.Module):
         Returns mean-pooled embeddings.
         """
         outputs = self.bert(input_ids=input_ids, attention_mask=attention_mask)
-        last_hidden_state = outputs.last_hidden_state # (B, SeqLen, Dim)
+        last_hidden_state = outputs.last_hidden_state
         
         input_mask_expanded = attention_mask.unsqueeze(-1).expand(last_hidden_state.size()).float()
         sum_embeddings = torch.sum(last_hidden_state * input_mask_expanded, 1)
