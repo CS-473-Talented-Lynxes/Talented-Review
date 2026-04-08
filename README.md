@@ -45,7 +45,7 @@ python -m src.data.cache_embeddings
 
 ## 4. Usage
 
-### 4.1 Run semantic retrieval directly from text input
+### 4.1 Run semantic retrieval directly from text input (Return item_ids)
 
 ```bash
 python -m src.semantic.search --query "electric toothbrush for sensitive gums" --top_k 10

@@ -22,9 +22,6 @@ class BertEncoder(nn.Module):
             param.requires_grad = True
 
     def forward(self, input_ids, attention_mask):
-        """
-        Returns mean-pooled embeddings.
-        """
         outputs = self.bert(input_ids=input_ids, attention_mask=attention_mask)
         last_hidden_state = outputs.last_hidden_state
         

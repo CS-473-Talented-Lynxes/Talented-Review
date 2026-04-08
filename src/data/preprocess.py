@@ -173,14 +173,15 @@ def save_splits(train, val, test, val_warm_mask=None, val_cold_mask=None, test_w
     train.to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'train.csv'), index=False)
     val.to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'val.csv'), index=False)
     test.to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'test.csv'), index=False)
-    if val_warm_mask is not None:
-        val[val_warm_mask].to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'val_warm.csv'), index=False)
-    if val_cold_mask is not None:
-        val[val_cold_mask].to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'val_cold.csv'), index=False)
-    if test_warm_mask is not None:
-        test[test_warm_mask].to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'test_warm.csv'), index=False)
-    if test_cold_mask is not None:
-        test[test_cold_mask].to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'test_cold.csv'), index=False)
+    # Warm/cold split exports are intentionally disabled.
+    # if val_warm_mask is not None:
+    #     val[val_warm_mask].to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'val_warm.csv'), index=False)
+    # if val_cold_mask is not None:
+    #     val[val_cold_mask].to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'val_cold.csv'), index=False)
+    # if test_warm_mask is not None:
+    #     test[test_warm_mask].to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'test_warm.csv'), index=False)
+    # if test_cold_mask is not None:
+    #     test[test_cold_mask].to_csv(os.path.join(config.PROCESSED_DATA_DIR, 'test_cold.csv'), index=False)
     print("Splits saved.")
 
 if __name__ == "__main__":
